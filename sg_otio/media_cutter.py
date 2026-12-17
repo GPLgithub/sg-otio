@@ -3,11 +3,11 @@
 
 import logging
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 from concurrent.futures import wait, FIRST_EXCEPTION, ThreadPoolExecutor
-from distutils.spawn import find_executable
 
 import opentimelineio as otio
 
@@ -54,7 +54,10 @@ class MediaCutter(object):
 
         :returns: A string.
         """
-        return find_executable("ffmpeg")
+        # Why not distutils.spawn.find_executable? distutils was removed from the
+        # standard library in Python 3.12, and shutil.which is what it used under
+        # the hood anyway.
+        return shutil.which("ffmpeg")
 
     @property
     def media_dir(self):

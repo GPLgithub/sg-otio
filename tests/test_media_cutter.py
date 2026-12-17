@@ -4,9 +4,9 @@
 import json
 import logging
 import os
+import shutil
 import subprocess
 import unittest
-from distutils.spawn import find_executable
 
 try:
     # Python 3.3 forward includes the mock module
@@ -109,7 +109,7 @@ class TestMediaCutter(unittest.TestCase):
         # so they won't be extracted, and media refs from cmx have empty names.
         media_names = ["green_tape", "pink_tape", "green_tape", "red_tape", "", "red_tape"]
         file_names = ["green_tape.mov", "pink_tape.mov", "green_tape_001.mov", "red_tape.mov", "foo.mov", "red_tape_001.mov"]
-        ffprobe = find_executable("ffprobe")
+        ffprobe = shutil.which("ffprobe")
         for i, clip in enumerate(timeline.find_clips()):
             self.assertFalse(clip.media_reference.is_missing_reference)
             self.assertEqual(clip.media_reference.name, media_names[i])

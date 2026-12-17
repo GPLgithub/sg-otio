@@ -45,13 +45,31 @@ jobs:
     steps:
       - uses: actions/checkout@v2
 
-      - name: Install ffmpeg
-        uses: FedericoCarboni/setup-ffmpeg@v1
+      # FedericoCarboni/setup-ffmpeg only supports x64 on Windows and macOS in
+      # every release (v1, v2 and v3 alike), so it fails on the arm64
+      # macos-latest runners with "setup-ffmpeg can only be run on 64-bit
+      # systems 'arm64' !== 'x64'". macos-13 (x86_64) is not an option either:
+      # OpenTimelineIO 0.18.1 publishes no macOS x86_64 wheel, so it would have
+      # to be built from source there.
+      - name: Install ffmpeg (Linux)
+        if: runner.os == 'Linux'
+        uses: FedericoCarboni/setup-ffmpeg@v3
         id: setup-ffmpeg
         with:
-          # Not strictly necessary, but it may prevent rate limit
-          # errors especially on GitHub-hosted macos machines.
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # v3 only needs a token to fetch Windows builds from GyanD/codexffmpeg,
+          # and defaults to github.token, so it is not passed explicitly. Note
+          # the v1 "token" input no longer exists in v3.
+          ffmpeg-version: release
+
+      # Homebrew is preinstalled on the macOS runners, and its arm64 ffmpeg
+      # bottle provides both ffmpeg and ffprobe, which the media cutter tests
+      # use. These variables only skip brew's update and cleanup passes.
+      - name: Install ffmpeg (macOS)
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: brew install ffmpeg
 
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v2
