@@ -733,6 +733,12 @@ class ShotgridAdapterTest(SGBaseTest):
         finally:
             self.mock_sg.delete("Cut", mock_cut["id"])
 
+    @unittest.skipUnless(
+        "fcp_xml" in otio.adapters.available_adapter_names(),
+        "The Final Cut Pro 7 XML adapter is not available. It moved out of "
+        "OpenTimelineIO 0.17.0 to the otio-fcp-adapter package, which is part "
+        "of the dev extras: pip install -e .[dev]",
+    )
     def test_write_read_premiere_xml_with_versions(self):
         """
         Test that when we write to SG from a Premiere xml with media references,

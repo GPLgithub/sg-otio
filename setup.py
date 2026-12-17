@@ -54,6 +54,9 @@ setuptools.setup(
     license_files=["LICENSE.txt"],
     url="https://github.com/GPLgithub/sg-otio.git",
     packages=setuptools.find_packages(),
+    # OpenTimelineIO 0.18.1 declares ">3.9.0", and is the version this release
+    # is tested against.
+    python_requires=">=3.10",
     scripts=["bin/sg-otio", "bin/sg-otio.py"],
     entry_points={
         "opentimelineio.plugins": "sg_otio = sg_otio"
@@ -65,10 +68,18 @@ setuptools.setup(
         ],
     },
     install_requires=[
-        "OpenTimelineIO == 0.16.0",
+        # 0.18.1 is the latest OpenTimelineIO release, and the one this version
+        # of sg-otio is developed and tested against. It is bounded to the
+        # 0.18 series on purpose : OpenTimelineIO removes or changes API
+        # between minor versions (0.17.0 removed Track.each_clip(), which broke
+        # sg-otio 1.0.5), so a new minor release has to be validated before it
+        # is accepted, then this bound can be relaxed.
+        #
+        # Note that OpenTimelineIO 0.18.1 publishes no macOS x86_64 wheel, so
+        # installing this package on such a platform needs a wheel built from
+        # the source distribution.
+        "OpenTimelineIO >= 0.18.1, < 0.19",
         "shotgun-api3 >= 3.3.3",
-        "pathlib2; python_version < '3.4'",
-        "futures; python_version < '3.2'",
     ],
     extras_require={
         "dev": [
@@ -76,6 +87,11 @@ setuptools.setup(
             "pytest",
             "pytest-cov",
             "twine",
+            # OpenTimelineIO 0.17.0 moved the Final Cut Pro 7 XML adapter out
+            # of the core package, to this separate plugin : the Premiere XML
+            # test reads a .xml timeline with it. sg-otio itself does not use
+            # it, only the test suite does.
+            "otio-fcp-adapter",
         ]
     },
     classifiers=[
@@ -86,10 +102,10 @@ setuptools.setup(
         "Topic :: Multimedia :: Video :: Non-Linear Editor",
         "Topic :: Software Development :: Libraries :: Python Modules",
         "Programming Language :: Python :: 3",
-        "Programming Language :: Python :: 3.7",
-        "Programming Language :: Python :: 3.8",
-        "Programming Language :: Python :: 3.9",
         "Programming Language :: Python :: 3.10",
+        "Programming Language :: Python :: 3.11",
+        "Programming Language :: Python :: 3.12",
+        "Programming Language :: Python :: 3.13",
         "Operating System :: OS Independent",
         "License :: OSI Approved :: MIT License",
         "Natural Language :: English"

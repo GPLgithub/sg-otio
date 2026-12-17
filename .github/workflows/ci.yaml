@@ -24,15 +24,22 @@ jobs:
     name: "sg-otio"
     strategy:
       matrix:
-        python-version: ['3.9', '3.10', '3.11']
-        os: [ubuntu-latest, macos-13] # windows-latest when wheel is in place, macos-latest is now arm64
+        # The Python versions which ShotGrid Desktop runs : v2.1.x runs
+        # Python 3.11, v3.x runs Python 3.13. macos-latest is arm64, which is
+        # the only macOS architecture OpenTimelineIO 0.18.1 publishes wheels
+        # for : it has no macOS x86_64 wheel.
+        # windows-latest is left out on purpose: OpenTimelineIO ships
+        # win_amd64 wheels, the tests only have to run on one platform which
+        # can load them.
+        python-version: ['3.11', '3.13']
+        os: [ubuntu-latest, macos-latest] # windows-latest when wheel is in place, macos-latest is now arm64
 
     runs-on: ${{ matrix.os }}
 
     env:
       OS: ${{ matrix.os }}
       PYTHON: ${{ matrix.python-version }}
-      GH_COV_PY: 3.11
+      GH_COV_PY: "3.11"
       GH_COV_OS: ubuntu-latest
 
     steps:
